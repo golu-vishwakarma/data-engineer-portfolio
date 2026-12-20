@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Data Engineer Portfolio (3+ YOE)
 
 A responsive, interactive Data Engineer portfolio website showcasing **end-to-end data pipelines**, **cloud data warehousing**, **AI-ready data architecture**, **day-to-day workflows**, **projects**, **experience**, and **certifications**.
@@ -74,3 +75,7 @@ Open `index.html` and edit the configuration objects near the top of the `<scrip
 ## License
 
 This template is free to customize and use for your personal portfolio.
+=======
+# data-engineer-portfolio
+data engineer portfolio
+>>>>>>> origin/main
