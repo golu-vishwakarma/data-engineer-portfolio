@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sagarika Swain — Data Engineer Portfolio</title>
+  <title>Alex Rivera — Data Engineer Portfolio</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -69,7 +69,7 @@
     // Editable Profile Configuration
     const PROFILE = {
       name: "Sagarika Swain",
-      nameHint: "Sagarika Swain",
+      nameHint: "[Your Name]",
       title: "Senior Data Engineer | 3+ YOE",
       intro:
         "I am Sagarika Swain, a Data Engineer specializing in reliable, AI-ready data pipelines—turning raw batch and streaming events into trusted datasets for analytics, RAG, and ML models.",
@@ -373,40 +373,44 @@
       "What is your experience with cloud costs?"
     ];
 
-    // Local portfolio AI responder
-    function getPortfolioAnswer(query) {
-      const q = query.toLowerCase();
-      if (q.includes("stack") || q.includes("skill") || q.includes("tool") || q.includes("tech")) {
-        return "My core stack includes Python, SQL, PySpark, Apache Kafka, Apache Airflow, dbt, Snowflake, BigQuery, AWS S3, Apache Iceberg/Delta Lake, Docker, Terraform, and Great Expectations.";
+    // Built-in static Q&A for the floating bottom-right AI Assistant widget
+    const ASSISTANT_QA = [
+      {
+        id: "experience",
+        question: "What is your total experience?",
+        answer:
+          "I have 3+ years of experience as a Data Engineer designing, building, and scaling batch and real-time data pipelines, cloud data warehouses, and AI-ready data platforms."
+      },
+      {
+        id: "expertise",
+        question: "What are your core areas of expertise?",
+        answer:
+          "My core expertise includes ETL/ELT pipeline design, Dimensional Modeling (Star Schema & SCD Type 2), real-time streaming, automated data quality gates, CI/CD, and cloud FinOps cost optimization."
+      },
+      {
+        id: "tech-stack",
+        question: "What tech stack do you work with?",
+        answer:
+          "I primarily work with Python, SQL (PostgreSQL, SparkSQL), Bash, PySpark, Apache Kafka, Apache Airflow, dbt, Snowflake, Google BigQuery, AWS S3, and Apache Iceberg / Delta Lake."
+      },
+      {
+        id: "tools",
+        question: "What tools do you have expertise in?",
+        answer:
+          "Hands-on with Apache Airflow, Prefect, dbt, Great Expectations, Elementary, Datadog, Docker, Terraform, Git, GitHub Actions, pytest, and AWS services (EMR, Glue, Lambda, IAM)."
+      },
+      {
+        id: "contact",
+        question: "Are you open to new opportunities?",
+        answer: `Yes! I'm based in ${PROFILE.location} and currently ${PROFILE.availability.toLowerCase()}. Reach me at ${PROFILE.email} or ${PROFILE.phone}.`
       }
-      if (q.includes("latency") || q.includes("real-time") || q.includes("stream") || q.includes("kafka") || q.includes("fraud")) {
-        return "For the Real-Time E-Commerce Event & Fraud Detection Pipeline, I migrated nightly batch reports to Apache Kafka + Spark Structured Streaming with hourly compacted Apache Iceberg tables on S3—reducing latency from 24 hours to under 2 minutes at 50K+ events/min.";
-      }
-      if (q.includes("quality") || q.includes("test") || q.includes("dbt") || q.includes("discrepancy") || q.includes("ci/cd")) {
-        return "I enforce automated data quality using Great Expectations and dbt tests (uniqueness, not-null, referential integrity, row-count anomaly checks) inside GitHub Actions CI/CD. This cut revenue discrepancies by ~80% and reduced SLA breaches from 6/month to <1/month.";
-      }
-      if (q.includes("cost") || q.includes("finops") || q.includes("snowflake") || q.includes("query") || q.includes("optim")) {
-        return "I built an automated Cloud Cost & Query Performance Engine monitoring Snowflake/BigQuery metadata, flagging unpartitioned scans >100 GB to Slack and refactoring top expensive queries—slashing monthly compute spend by 28% and P95 load times from 18s to 3.5s.";
-      }
-      if (q.includes("experience") || q.includes("job") || q.includes("company") || q.includes("yoe") || q.includes("who")) {
-        return `${PROFILE.whoIAm} Most recently, I worked as a Senior Data Engineer at ScaleFlow Analytics (2024–Present) and previously at DataPulse Systems (2022–2024).`;
-      }
-      if (q.includes("contact") || q.includes("email") || q.includes("phone") || q.includes("hire") || q.includes("linkedin")) {
-        return `You can reach me via Gmail at ${PROFILE.email}, phone at ${PROFILE.phone}, or connect on LinkedIn. I'm currently ${PROFILE.availability.toLowerCase()}!`;
-      }
-      return "I'm trained on Alex Rivera's Data Engineering portfolio! Try asking about my tech stack, real-time Kafka/Spark latency improvements, dbt data quality tests, Snowflake cost optimization, or work experience.";
-    }
+    ];
 
     function App() {
       const [darkMode, setDarkMode] = useState(true);
       const [activeCategory, setActiveCategory] = useState("All");
       const [selectedProject, setSelectedProject] = useState(null);
       const [profileModalOpen, setProfileModalOpen] = useState(false);
-      const [searchModalOpen, setSearchModalOpen] = useState(false);
-      const [searchMode, setSearchMode] = useState("ai"); // "search" | "ai"
-      const [searchQuery, setSearchQuery] = useState("");
-      const [aiInput, setAiInput] = useState("");
-      const [aiMessages, setAiMessages] = useState([]);
       const [avatarError, setAvatarError] = useState(false);
       const [expandedExp, setExpandedExp] = useState({ "exp-1": true, "exp-2": true });
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -414,43 +418,111 @@
       const [toastMessage, setToastMessage] = useState("");
       const [formState, setFormState] = useState({ name: "", email: "", message: "" });
       const [formSubmitted, setFormSubmitted] = useState(false);
+
+      // Search & Ask AI modal state
+      const [searchModalOpen, setSearchModalOpen] = useState(false);
+      const [searchMode, setSearchMode] = useState("ai");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [aiInput, setAiInput] = useState("");
+      const [aiMessages, setAiMessages] = useState([]);
+
+      // Daily-life animation & floating AI Assistant state
       const [activeDailyStep, setActiveDailyStep] = useState(0);
       const [dailyAutoPlay, setDailyAutoPlay] = useState(true);
+      const [assistantOpen, setAssistantOpen] = useState(false);
+      const [assistantMessages, setAssistantMessages] = useState([
+        {
+          role: "ai",
+          text: `Hi! I'm ${PROFILE.name}'s portfolio assistant. Click any built-in question below to get an instant answer.`
+        }
+      ]);
 
+      // Auto-advance the "Day in the Life" animation
       useEffect(() => {
         if (!dailyAutoPlay) return;
         const timer = setInterval(() => {
           setActiveDailyStep((prev) => (prev + 1) % DAILY_LIFE_STEPS.length);
-        }, 2400);
+        }, 3200);
         return () => clearInterval(timer);
       }, [dailyAutoPlay]);
 
+      // Filter tech stack based on active category
       const filteredSkills = useMemo(() => {
         if (activeCategory === "All") return TECH_STACK;
         return TECH_STACK.filter((s) => s.category === activeCategory);
       }, [activeCategory]);
 
-      // Build searchable items across the portfolio
+      // Live search index across projects, skills, experience, pipeline stages, and credentials
       const searchResults = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         const items = [
-          ...PROJECTS.map((p) => ({ type: "Project", title: p.title, desc: p.subtitle, section: "projects" })),
-          ...TECH_STACK.map((s) => ({ type: "Skill", title: s.name, desc: `${s.category} · ${s.level}`, section: "stack" })),
-          ...PIPELINE_FLOW.map((f) => ({ type: "Pipeline", title: `${f.stage}`, desc: f.tools, section: "flow-diagram" })),
-          ...EXPERIENCE.map((e) => ({ type: "Experience", title: `${e.role} @ ${e.company}`, desc: e.period, section: "experience" })),
-          ...CERTIFICATIONS.map((c) => ({ type: "Certification", title: c.name, desc: `${c.issuer} · ${c.year}`, section: "education" })),
-          ...EDUCATION.map((ed) => ({ type: "Education", title: ed.degree, desc: `${ed.institution} · ${ed.period}`, section: "education" }))
+          ...PROJECTS.map((p) => ({
+            type: "Project",
+            title: p.title,
+            desc: p.subtitle,
+            section: "projects",
+            text: `${p.title} ${p.subtitle} ${p.problem} ${p.tags.join(" ")}`.toLowerCase()
+          })),
+          ...TECH_STACK.map((s) => ({
+            type: "Skill",
+            title: s.name,
+            desc: `${s.category} · ${s.level}`,
+            section: "stack",
+            text: `${s.name} ${s.category} ${s.level}`.toLowerCase()
+          })),
+          ...PIPELINE_FLOW.map((f) => ({
+            type: "Pipeline Stage",
+            title: `${f.step}. ${f.stage}`,
+            desc: f.tools,
+            section: "flow-diagram",
+            text: `${f.stage} ${f.tools} ${f.detail}`.toLowerCase()
+          })),
+          ...EXPERIENCE.map((e) => ({
+            type: "Experience",
+            title: `${e.role} @ ${e.company}`,
+            desc: e.period,
+            section: "experience",
+            text: `${e.role} ${e.company} ${e.summary}`.toLowerCase()
+          })),
+          ...CERTIFICATIONS.map((c) => ({
+            type: "Certification",
+            title: c.name,
+            desc: `${c.issuer} · ${c.year}`,
+            section: "education",
+            text: `${c.name} ${c.issuer} ${c.year}`.toLowerCase()
+          }))
         ];
         if (!q) return items.slice(0, 6);
-        return items.filter((item) => item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.type.toLowerCase().includes(q));
+        return items.filter((item) => item.text.includes(q));
       }, [searchQuery]);
 
-      const handleAskAi = (questionText) => {
-        const q = (questionText ?? aiInput).trim();
-        if (!q) return;
-        const answer = getPortfolioAnswer(q);
-        setAiMessages((prev) => [...prev, { role: "user", text: q }, { role: "ai", text: answer }]);
+      // Local Ask AI handler for the Search modal
+      const handleAskAi = (presetQuestion) => {
+        const question = (presetQuestion ?? aiInput).trim();
+        if (!question) return;
+        const lower = question.toLowerCase();
+        let reply = `${PROFILE.name} is a Data Engineer with 3+ YOE based in ${PROFILE.location}, specializing in Python, SQL, PySpark, Kafka, Airflow, dbt, Snowflake, BigQuery, and AWS.`;
+        if (lower.includes("stack") || lower.includes("tech") || lower.includes("skill")) {
+          reply = `Core stack: Python, SQL (PostgreSQL, SparkSQL), Bash, PySpark, Apache Kafka, Airflow, dbt, Snowflake, BigQuery, AWS S3, Apache Iceberg / Delta Lake, Docker, Terraform, and Great Expectations.`;
+        } else if (lower.includes("latency") || lower.includes("streaming") || lower.includes("kafka")) {
+          reply = `Reduced end-to-end e-commerce event latency from 24 hours to under 2 minutes (50K+ events/min) using Python producers, Apache Kafka, Spark Structured Streaming, and Apache Iceberg on S3.`;
+        } else if (lower.includes("quality") || lower.includes("test") || lower.includes("ci")) {
+          reply = `Uses Great Expectations, dbt tests, Elementary, pytest, and GitHub Actions slim-CI checks before any PR merges—cutting SLA breaches from 6/month to <1/month.`;
+        } else if (lower.includes("cost") || lower.includes("finops") || lower.includes("snowflake")) {
+          reply = `Built an automated warehouse cost & query audit engine monitoring Snowflake/BigQuery usage, slashing monthly compute spend by 28% and cutting P95 dashboard load times from 18s to 3.5s.`;
+        } else if (lower.includes("contact") || lower.includes("email") || lower.includes("hire")) {
+          reply = `You can reach ${PROFILE.name} at ${PROFILE.email}, by phone at ${PROFILE.phone}, or via LinkedIn.`;
+        }
+        setAiMessages((prev) => [...prev, { role: "user", text: question }, { role: "ai", text: reply }]);
         setAiInput("");
+      };
+
+      const handleAssistantQuestion = (item) => {
+        setAssistantMessages((prev) => [
+          ...prev,
+          { role: "user", text: item.question },
+          { role: "ai", text: item.answer }
+        ]);
       };
 
       const triggerToast = (msg) => {
@@ -1434,28 +1506,6 @@
                         </div>
                       </div>
 
-                      {/* Example Questions */}
-                      {aiMessages.length === 0 && (
-                        <div>
-                          <p className={`mb-2.5 text-[11px] font-semibold uppercase tracking-wider ${theme.subtle}`}>
-                            Example Questions
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {EXAMPLE_QUESTIONS.map((q) => (
-                              <button
-                                key={q}
-                                onClick={() => handleAskAi(q)}
-                                className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-all hover:border-indigo-500 hover:text-indigo-400 ${
-                                  darkMode ? "border-slate-700 bg-slate-800/50 text-slate-200" : "border-slate-200 bg-white text-slate-700"
-                                }`}
-                              >
-                                {q}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
                       {/* Chat Messages */}
                       {aiMessages.length > 0 && (
                         <div className="space-y-3 border-t border-slate-700/30 pt-4">
@@ -1475,6 +1525,28 @@
                           ))}
                         </div>
                       )}
+
+                      {/* Example Questions (always visible for follow-ups) */}
+                      <div>
+                        <p className={`mb-2.5 text-[11px] font-semibold uppercase tracking-wider ${theme.subtle}`}>
+                          {aiMessages.length === 0 ? "Example Questions" : "More Questions"}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {EXAMPLE_QUESTIONS.filter(
+                            (q) => !aiMessages.some((m) => m.role === "user" && m.text === q)
+                          ).map((q) => (
+                            <button
+                              key={q}
+                              onClick={() => handleAskAi(q)}
+                              className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-all hover:border-indigo-500 hover:text-indigo-400 ${
+                                darkMode ? "border-slate-700 bg-slate-800/50 text-slate-200" : "border-slate-200 bg-white text-slate-700"
+                              }`}
+                            >
+                              {q}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -1567,6 +1639,114 @@
               </div>
             </div>
           )}
+
+          {/* Floating AI Assistant Widget (Right Side, Above Footer) */}
+          <div className="fixed bottom-20 right-5 z-40 flex flex-col items-end gap-3 sm:right-6">
+            {assistantOpen && (
+              <div
+                className={`flex max-h-[70vh] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border shadow-2xl transition-all ${
+                  darkMode
+                    ? "border-cyan-500/30 bg-slate-900/95 text-slate-100"
+                    : "border-cyan-300 bg-white/95 text-slate-900"
+                } backdrop-blur-md`}
+                role="dialog"
+                aria-label="Portfolio AI Assistant"
+              >
+                {/* Header */}
+                <div className={`flex items-center justify-between border-b px-4 py-3 ${darkMode ? "border-slate-800 bg-slate-950/60" : "border-slate-200 bg-cyan-50/70"}`}>
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 text-white">
+                      <Icon name="Bot" className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold leading-none">AI Assistant</p>
+                      <p className={`mt-1 text-[10px] ${theme.subtle}`}>Static Portfolio Q&amp;A</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {assistantMessages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAssistantMessages([
+                            {
+                              role: "ai",
+                              text: `Hi! I'm ${PROFILE.name}'s portfolio assistant. Click any built-in question below to get an instant answer.`
+                            }
+                          ])
+                        }
+                        title="Reset chat"
+                        className={`rounded-lg px-2 py-1 text-[10px] font-medium transition-colors hover:text-cyan-400 ${theme.muted}`}
+                      >
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setAssistantOpen(false)}
+                      aria-label="Close AI Assistant"
+                      className={`rounded-lg p-1.5 transition-colors hover:bg-slate-500/20 ${theme.muted}`}
+                    >
+                      <Icon name="X" className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Chat Messages */}
+                <div className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3 text-xs leading-relaxed">
+                  {assistantMessages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`rounded-xl px-3.5 py-2.5 ${
+                        msg.role === "user"
+                          ? "ml-auto max-w-[85%] bg-gradient-to-r from-cyan-500 to-indigo-600 font-medium text-white"
+                          : darkMode
+                          ? "max-w-[92%] border border-slate-700/80 bg-slate-800/80 text-slate-200"
+                          : "max-w-[92%] border border-slate-200 bg-slate-50 text-slate-800"
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Built-in Quick Questions */}
+                <div className={`border-t px-4 py-3 ${darkMode ? "border-slate-800 bg-slate-950/50" : "border-slate-200 bg-slate-50/80"}`}>
+                  <p className={`mb-2 text-[10px] font-semibold uppercase tracking-wider ${theme.subtle}`}>
+                    Quick Questions
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    {ASSISTANT_QA.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleAssistantQuestion(item)}
+                        className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[11px] font-medium transition-all ${
+                          darkMode
+                            ? "border-slate-700 bg-slate-800/70 text-slate-200 hover:border-cyan-400 hover:text-cyan-300"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-cyan-500 hover:text-cyan-700"
+                        }`}
+                      >
+                        <span>{item.question}</span>
+                        <Icon name="ChevronRight" className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setAssistantOpen((open) => !open)}
+              aria-label="Toggle AI Assistant"
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 transition-transform duration-200 hover:scale-105 hover:from-cyan-400 hover:to-indigo-500"
+            >
+              <Icon name={assistantOpen ? "X" : "MessageSquare"} className="h-4 w-4" />
+              <span>{assistantOpen ? "Close" : "AI Assistant"}</span>
+            </button>
+          </div>
         </div>
       );
     }

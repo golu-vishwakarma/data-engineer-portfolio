@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sagarika Swain — Data Engineer Portfolio</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React & ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone to compile JSX in the browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    @keyframes flowDown {
+      0% { transform: translateY(-20px); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(140px); opacity: 0; }
+    }
+    @keyframes flowPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .animate-flow-down {
+      animation: flowDown 2.8s linear infinite;
+    }
+    .animate-flow-delay-1 {
+      animation-delay: 0.9s;
+    }
+    .animate-flow-delay-2 {
+      animation-delay: 1.8s;
+    }
+    .animate-flow-pulse {
+      animation: flowPulse 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // Lightweight Lucide Icon wrapper for CDN usage
+    function Icon({ name, className = "h-4 w-4" }) {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (ref.current && window.lucide && window.lucide.icons[name]) {
+          ref.current.innerHTML = "";
+          const svg = window.lucide.createElement(window.lucide.icons[name]);
+          svg.setAttribute("class", className);
+          ref.current.appendChild(svg);
+        }
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" />;
+    }
+
+    // Editable Profile Configuration
+    const PROFILE = {
+      name: "Sagarika Swain",
+      nameHint: "Sagarika Swain",
+      title: "Senior Data Engineer | 3+ YOE",
+      intro:
+        "I am Sagarika Swain, a Data Engineer specializing in reliable, AI-ready data pipelines—turning raw batch and streaming events into trusted datasets for analytics, RAG, and ML models.",
+      email: "sagarika.swain@example.com",
+      phone: "+1 (555) 234-5678",
+      github: "https://github.com",
+      linkedin: "https://linkedin.com",
+      resumeUrl: "#resume",
+      location: "Bengaluru, Karnataka, India",
+      availability: "Open to new opportunities",
+      avatarUrl: "assets/profile.png",
+      initials: "SS",
+      whoIAm:
+        "I am a Data Engineer with 3+ years of experience designing, building, and scaling cloud-native data platforms. I thrive at the intersection of software engineering and analytics—turning messy, high-volume raw events into clean, reliable, and cost-efficient data products that power executive dashboards and ML models.",
+      whatIDid: [
+        "Migrated legacy nightly batch jobs to real-time Kafka + Spark Structured Streaming, cutting data latency from 24 hours to under 2 minutes.",
+        "Architected a modular dbt + Airflow ELT warehouse with Star Schema & SCD Type 2 modeling, eliminating ~80% of cross-team revenue discrepancies.",
+        "Built an automated cloud warehouse FinOps engine monitoring Snowflake/BigQuery usage, slashing monthly compute spend by 28%.",
+        "Introduced Great Expectations and CI/CD slim-CI checks across 15+ production DAGs, reducing SLA breaches from 6/month to <1/month."
+      ],
+      coreExpertise: [
+        { name: "ETL / ELT Pipelines", desc: "Batch & CDC ingestion" },
+        { name: "Dimensional Modeling", desc: "Star Schema & SCD Type 2" },
+        { name: "PySpark & Streaming", desc: "Kafka, Spark, Iceberg" },
+        { name: "Airflow & dbt", desc: "DAGs, Jinja & lineage" },
+        { name: "Cloud Warehousing", desc: "Snowflake, BigQuery, S3" },
+        { name: "Data Quality", desc: "Great Expectations, dbt tests" },
+        { name: "CI/CD & Terraform", desc: "GitHub Actions, Docker, IaC" }
+      ],
+      whatIBring: [
+        "Idempotent, backfill-safe pipelines designed to handle late-arriving data gracefully.",
+        "Automated unit tests (pytest) and data quality gates before any PR hits production.",
+        "Systematic root-cause analysis and clear runbooks for zero-drama on-call operations.",
+        "Proactive cloud cost awareness—partitioning, clustering, and right-sized compute.",
+        "Strong cross-functional communication with Analytics, Product, and ML teams."
+      ]
+    };
+
+    const STATS = [
+      { label: "Experience", value: "3+ YOE", icon: "Clock" },
+      { label: "Production DAGs", value: "15+", icon: "Workflow" },
+      { label: "Fewer Discrepancies", value: "~80%", icon: "ShieldCheck" },
+      { label: "Pipeline Latency", value: "<2 min", icon: "Zap" }
+    ];
+
+    const TECH_CATEGORIES = [
+      "All",
+      "Languages",
+      "Processing & Streaming",
+      "Orchestration",
+      "Storage & Warehousing",
+      "Cloud & Infra",
+      "Quality & CI/CD"
+    ];
+
+    const TECH_STACK = [
+      { name: "Python", category: "Languages", level: "Expert", icon: "Code2", color: "text-cyan-400" },
+      { name: "SQL (PostgreSQL, SparkSQL)", category: "Languages", level: "Expert", icon: "Database", color: "text-indigo-400" },
+      { name: "Bash", category: "Languages", level: "Proficient", icon: "Terminal", color: "text-emerald-400" },
+      { name: "Apache Spark (PySpark)", category: "Processing & Streaming", level: "Expert", icon: "Cpu", color: "text-amber-400" },
+      { name: "Apache Kafka", category: "Processing & Streaming", level: "Advanced", icon: "Activity", color: "text-cyan-400" },
+      { name: "Apache Flink", category: "Processing & Streaming", level: "Intermediate", icon: "Zap", color: "text-indigo-400" },
+      { name: "Apache Airflow", category: "Orchestration", level: "Expert", icon: "Workflow", color: "text-emerald-400" },
+      { name: "Prefect", category: "Orchestration", level: "Proficient", icon: "Layers", color: "text-cyan-400" },
+      { name: "dbt", category: "Orchestration", level: "Expert", icon: "BarChart3", color: "text-orange-400" },
+      { name: "Snowflake", category: "Storage & Warehousing", level: "Expert", icon: "Cloud", color: "text-cyan-400" },
+      { name: "Google BigQuery", category: "Storage & Warehousing", level: "Advanced", icon: "Database", color: "text-indigo-400" },
+      { name: "AWS S3", category: "Storage & Warehousing", level: "Expert", icon: "Server", color: "text-amber-400" },
+      { name: "Apache Iceberg / Delta Lake", category: "Storage & Warehousing", level: "Advanced", icon: "Layers", color: "text-emerald-400" },
+      { name: "AWS (EMR, Glue, Lambda, IAM)", category: "Cloud & Infra", level: "Advanced", icon: "Cloud", color: "text-amber-400" },
+      { name: "Docker", category: "Cloud & Infra", level: "Advanced", icon: "Container", color: "text-cyan-400" },
+      { name: "Terraform", category: "Cloud & Infra", level: "Proficient", icon: "Server", color: "text-indigo-400" },
+      { name: "Great Expectations", category: "Quality & CI/CD", level: "Advanced", icon: "ShieldCheck", color: "text-emerald-400" },
+      { name: "dbt tests", category: "Quality & CI/CD", level: "Expert", icon: "Check", color: "text-orange-400" },
+      { name: "Elementary", category: "Quality & CI/CD", level: "Proficient", icon: "Activity", color: "text-cyan-400" },
+      { name: "Datadog", category: "Quality & CI/CD", level: "Proficient", icon: "BarChart3", color: "text-indigo-400" },
+      { name: "Git", category: "Quality & CI/CD", level: "Expert", icon: "GitBranch", color: "text-emerald-400" },
+      { name: "GitHub Actions", category: "Quality & CI/CD", level: "Advanced", icon: "Workflow", color: "text-cyan-400" },
+      { name: "pytest", category: "Quality & CI/CD", level: "Advanced", icon: "ShieldCheck", color: "text-amber-400" }
+    ];
+
+    const PIPELINE_FLOW = [
+      { step: "01", stage: "Data Sources", tools: "APIs • PostgreSQL CDC • Kafka • SaaS", detail: "Transactional DBs, clickstreams & unstructured docs", color: "border-cyan-500/40" },
+      { step: "02", stage: "Ingestion", tools: "Airflow • Kafka Connect • Python", detail: "Incremental extracts, schema validation & DLQ", color: "border-indigo-500/40" },
+      { step: "03", stage: "Storage (Lakehouse)", tools: "AWS S3 • Apache Iceberg • Delta", detail: "Bronze / Silver / Gold layers with compaction", color: "border-emerald-500/40" },
+      { step: "04", stage: "Transform & Quality", tools: "PySpark • dbt • Great Expectations", detail: "Star Schema, SCD2, automated tests & lineage", color: "border-amber-500/40" },
+      { step: "05", stage: "Analytics & AI Serving", tools: "Snowflake • BigQuery • Feature / Vector DB", detail: "BI dashboards, ML features & RAG embeddings", color: "border-cyan-500/40" }
+    ];
+
+    const DAILY_LIFE_STEPS = [
+      {
+        step: "01",
+        time: "09:30 AM",
+        role: "Monitor & Triage",
+        icon: "Activity",
+        tools: "Airflow • Datadog • Slack",
+        desc: "Check overnight DAG runs, resolve SLA alerts, and verify pipeline health before stakeholders open dashboards.",
+        accent: "cyan"
+      },
+      {
+        step: "02",
+        time: "10:30 AM",
+        role: "Ingest & Extract",
+        icon: "Download",
+        tools: "Python • Kafka • CDC",
+        desc: "Fetch new data from APIs, SaaS apps, and transactional DBs while handling schema drift and late-arriving events.",
+        accent: "indigo"
+      },
+      {
+        step: "03",
+        time: "12:00 PM",
+        role: "Transform & Model",
+        icon: "Layers",
+        tools: "PySpark • dbt • SQL",
+        desc: "Clean raw data into Bronze/Silver/Gold layers, build Star Schemas and SCD Type 2 tables for reliable reporting.",
+        accent: "emerald"
+      },
+      {
+        step: "04",
+        time: "02:00 PM",
+        role: "Test & Validate",
+        icon: "ShieldCheck",
+        tools: "Great Expectations • pytest",
+        desc: "Run automated data quality checks (nulls, duplicates, row counts) and CI/CD slim-CI tests before merging PRs.",
+        accent: "amber"
+      },
+      {
+        step: "05",
+        time: "03:30 PM",
+        role: "Optimize & Tune",
+        icon: "Zap",
+        tools: "Snowflake • BigQuery • FinOps",
+        desc: "Profile slow queries, tune Spark partitions, compact small files, and cut unnecessary cloud warehouse spend.",
+        accent: "violet"
+      },
+      {
+        step: "06",
+        time: "05:00 PM",
+        role: "Serve & Collaborate",
+        icon: "Sparkles",
+        tools: "BI • Feature Store • Vector DB",
+        desc: "Deliver curated tables to Analysts, ML Engineers, and AI/RAG apps; document lineage and runbooks for the team.",
+        accent: "rose"
+      }
+    ];
+
+    const PROJECTS = [
+      {
+        id: "fraud-pipeline",
+        title: "Real-Time E-Commerce Event & Fraud Detection Pipeline",
+        subtitle: "Streaming Architecture • Sub-2-Min Latency",
+        problem: "The analytics and risk teams waited 24 hours for batch order reports, causing delayed detection of anomalous checkout patterns and preventable chargebacks.",
+        impact: [
+          { label: "Latency Reduction", value: "24h → <2m" },
+          { label: "Throughput", value: "50K+ evt/min" },
+          { label: "Duplicate Rate", value: "0%" }
+        ],
+        tags: ["Kafka", "Spark Streaming", "Apache Iceberg", "Snowflake", "Looker"],
+        architecture: [
+          { role: "Source", name: "Order Events", sub: "Python Producer", color: "border-cyan-500/40" },
+          { role: "Ingestion", name: "Apache Kafka", sub: "Partitioned Topics", color: "border-indigo-500/40" },
+          { role: "Processing", name: "Spark Streaming", sub: "Schema & DLQ", color: "border-amber-500/40" },
+          { role: "Storage", name: "Iceberg on S3", sub: "Hourly Compaction", color: "border-emerald-500/40" },
+          { role: "Serving", name: "Snowflake → Looker", sub: "Risk Dashboards", color: "border-cyan-500/40" }
+        ],
+        decisions: [
+          "Partitioned raw events by event_date and compacted small Parquet files hourly to prevent read amplification.",
+          "Implemented Dead-Letter Queues (DLQ) for malformed JSON payloads with strict schema validation before ingestion.",
+          "Used idempotent MERGE upserts on Iceberg tables to gracefully handle late-arriving events without duplicates."
+        ],
+        fullDescription: "Designed and deployed an end-to-end streaming pipeline capable of ingesting high-velocity checkout events from web and mobile clients.",
+        repoUrl: "https://github.com",
+        demoUrl: "https://example.com"
+      },
+      {
+        id: "modern-elt",
+        title: "Modern ELT Data Warehouse & Dimensional Modeling",
+        subtitle: "Analytics Engineering • Star Schema & SCD Type 2",
+        problem: "Fragile, undocumented SQL scripts produced conflicting revenue and churn numbers across Finance and Product dashboards, eroding stakeholder trust.",
+        impact: [
+          { label: "Discrepancy Drop", value: "~80%" },
+          { label: "Debug Time Saved", value: "10+ hrs/wk" },
+          { label: "Test Coverage", value: "95%+" }
+        ],
+        tags: ["PostgreSQL CDC", "Airflow", "dbt", "Snowflake", "GitHub Actions"],
+        architecture: [
+          { role: "Source", name: "PostgreSQL", sub: "CDC / API Extract", color: "border-cyan-500/40" },
+          { role: "Orchestration", name: "Apache Airflow", sub: "Scheduled DAGs", color: "border-indigo-500/40" },
+          { role: "Storage", name: "BigQuery / Snowflake", sub: "Raw Landing Zone", color: "border-emerald-500/40" },
+          { role: "Transform", name: "dbt Models", sub: "Star Schema + SCD2", color: "border-orange-500/40" },
+          { role: "Serving", name: "BI Dashboards", sub: "Self-Serve Marts", color: "border-cyan-500/40" }
+        ],
+        decisions: [
+          "Architected a clean Star Schema with Slowly Changing Dimensions (SCD Type 2) to preserve historical pricing and subscription states.",
+          "Integrated automated dbt test suites into GitHub Actions CI/CD.",
+          "Published auto-generated dbt docs with lineage graphs and column-level descriptions."
+        ],
+        fullDescription: "Unified fragmented SQL reporting scripts into a version-controlled, modular dbt project orchestrated by Airflow.",
+        repoUrl: "https://github.com",
+        demoUrl: "https://example.com"
+      },
+      {
+        id: "cost-optimization",
+        title: "Cloud Cost & Query Performance Optimization Engine",
+        subtitle: "FinOps • Automated Governance & Alerting",
+        problem: "Unoptimized full-table scans and oversized compute clusters spiked monthly cloud data warehouse spend with no visibility into root-cause queries.",
+        impact: [
+          { label: "Compute Savings", value: "28% / mo" },
+          { label: "P95 Load Time", value: "18s → 3.5s" },
+          { label: "Full Scans Caught", value: "100%" }
+        ],
+        tags: ["Python", "Snowflake", "BigQuery", "Airflow", "Slack API"],
+        architecture: [
+          { role: "Source", name: "Query Metadata", sub: "Info Schema / Usage", color: "border-cyan-500/40" },
+          { role: "Ingestion", name: "Python Extractor", sub: "Daily Credit Audit", color: "border-indigo-500/40" },
+          { role: "Orchestration", name: "Apache Airflow", sub: "Anomaly DAG", color: "border-amber-500/40" },
+          { role: "Analysis", name: "Cost Engine", sub: "Threshold Rules", color: "border-emerald-500/40" },
+          { role: "Serving", name: "Slack Alerts", sub: "Owner Notifications", color: "border-cyan-500/40" }
+        ],
+        decisions: [
+          "Audited the top 20 most expensive queries, refactored nested subqueries into CTEs, and applied clustering/partitioning keys.",
+          "Built an automated Airflow DAG monitoring daily credit burn and flagging queries scanning >100 GB without a partition filter.",
+          "Created a lightweight leaderboard for engineering squads to encourage cost-aware SQL habits."
+        ],
+        fullDescription: "Delivered immediate ROI by treating warehouse compute spend as an engineering observability metric.",
+        repoUrl: "https://github.com",
+        demoUrl: "https://example.com"
+      }
+    ];
+
+    const EXPERIENCE = [
+      {
+        id: "exp-1",
+        role: "Senior Data Engineer",
+        company: "ScaleFlow Analytics [Company Name]",
+        period: "2024 – Present",
+        summary: "Leading core data platform reliability, warehouse modeling, and streaming ingestion across product and ML teams.",
+        highlights: [
+          { category: "Scale & Ownership", text: "Architected and maintained 15+ production Airflow DAGs ingesting 2+ TB of daily transactional data into Snowflake." },
+          { category: "Data Reliability", text: "Introduced automated data quality checks with Great Expectations and Slack alerting, decreasing SLA breaches from 6/month to <1/month." },
+          { category: "Cross-Functional Impact", text: "Partnered with ML engineers to build curated feature tables in Apache Iceberg, cutting model training prep time by 40%." }
+        ]
+      },
+      {
+        id: "exp-2",
+        role: "Data Engineer / ETL Developer",
+        company: "DataPulse Systems [Previous Company]",
+        period: "2022 – 2024",
+        summary: "Modernized legacy cron-based ETL scripts into containerized, cloud-native pipelines and tuned Spark workloads.",
+        highlights: [
+          { category: "Migration", text: "Migrated 20+ legacy cron-based Python ETL scripts to containerized Docker + Airflow workflows provisioned via Terraform." },
+          { category: "Query Optimization", text: "Tuned PySpark jobs (broadcast joins, repartitioning, caching), reducing nightly batch runtime from 3.5 hours to 55 minutes." },
+          { category: "CI/CD Adoption", text: "Established GitHub Actions pipelines running pytest unit tests and SQL linting on every pull request." }
+        ]
+      }
+    ];
+
+    const EDUCATION = [
+      {
+        degree: "B.E. / B.Tech in Computer Science & Engineering",
+        school: "[Your University Name], Bengaluru",
+        period: "2018 – 2022",
+        detail: "Coursework: DBMS, Distributed Systems, Data Structures & Algorithms, Cloud Computing."
+      }
+    ];
+
+    const CERTIFICATIONS = [
+      {
+        name: "AWS Certified Data Engineer – Associate",
+        issuer: "Amazon Web Services",
+        year: "2025",
+        credentialId: "AWS-DEA-XXXX",
+        url: "https://www.credly.com/"
+      },
+      {
+        name: "SnowPro Core Certification",
+        issuer: "Snowflake",
+        year: "2024",
+        credentialId: "SNOW-CORE-XXXX",
+        url: "https://achieve.snowflake.com/"
+      },
+      {
+        name: "Databricks Certified Data Engineer Associate",
+        issuer: "Databricks",
+        year: "2024",
+        credentialId: "DB-DEA-XXXX",
+        url: "https://credentials.databricks.com/"
+      }
+    ];
+
+    const TRAINING = [
+      { name: "dbt Fundamentals & Analytics Engineering", provider: "dbt Labs", year: "2024" },
+      { name: "Apache Kafka & Event-Driven Streaming", provider: "Confluent Developer", year: "2023" },
+      { name: "Terraform & Docker for Data Engineers", provider: "Hands-on Workshop", year: "2023" }
+    ];
+
+    const EXAMPLE_QUESTIONS = [
+      "What is your core tech stack?",
+      "How did you reduce pipeline latency?",
+      "How do you handle data quality & testing?",
+      "What is your experience with cloud costs?"
+    ];
+
+    // Local portfolio AI responder
+    function getPortfolioAnswer(query) {
+      const q = query.toLowerCase();
+      if (q.includes("stack") || q.includes("skill") || q.includes("tool") || q.includes("tech")) {
+        return "My core stack includes Python, SQL, PySpark, Apache Kafka, Apache Airflow, dbt, Snowflake, BigQuery, AWS S3, Apache Iceberg/Delta Lake, Docker, Terraform, and Great Expectations.";
+      }
+      if (q.includes("latency") || q.includes("real-time") || q.includes("stream") || q.includes("kafka") || q.includes("fraud")) {
+        return "For the Real-Time E-Commerce Event & Fraud Detection Pipeline, I migrated nightly batch reports to Apache Kafka + Spark Structured Streaming with hourly compacted Apache Iceberg tables on S3—reducing latency from 24 hours to under 2 minutes at 50K+ events/min.";
+      }
+      if (q.includes("quality") || q.includes("test") || q.includes("dbt") || q.includes("discrepancy") || q.includes("ci/cd")) {
+        return "I enforce automated data quality using Great Expectations and dbt tests (uniqueness, not-null, referential integrity, row-count anomaly checks) inside GitHub Actions CI/CD. This cut revenue discrepancies by ~80% and reduced SLA breaches from 6/month to <1/month.";
+      }
+      if (q.includes("cost") || q.includes("finops") || q.includes("snowflake") || q.includes("query") || q.includes("optim")) {
+        return "I built an automated Cloud Cost & Query Performance Engine monitoring Snowflake/BigQuery metadata, flagging unpartitioned scans >100 GB to Slack and refactoring top expensive queries—slashing monthly compute spend by 28% and P95 load times from 18s to 3.5s.";
+      }
+      if (q.includes("experience") || q.includes("job") || q.includes("company") || q.includes("yoe") || q.includes("who")) {
+        return `${PROFILE.whoIAm} Most recently, I worked as a Senior Data Engineer at ScaleFlow Analytics (2024–Present) and previously at DataPulse Systems (2022–2024).`;
+      }
+      if (q.includes("contact") || q.includes("email") || q.includes("phone") || q.includes("hire") || q.includes("linkedin")) {
+        return `You can reach me via Gmail at ${PROFILE.email}, phone at ${PROFILE.phone}, or connect on LinkedIn. I'm currently ${PROFILE.availability.toLowerCase()}!`;
+      }
+      return "I'm trained on Alex Rivera's Data Engineering portfolio! Try asking about my tech stack, real-time Kafka/Spark latency improvements, dbt data quality tests, Snowflake cost optimization, or work experience.";
+    }
+
+    function App() {
+      const [darkMode, setDarkMode] = useState(true);
+      const [activeCategory, setActiveCategory] = useState("All");
+      const [selectedProject, setSelectedProject] = useState(null);
+      const [profileModalOpen, setProfileModalOpen] = useState(false);
+      const [searchModalOpen, setSearchModalOpen] = useState(false);
+      const [searchMode, setSearchMode] = useState("ai"); // "search" | "ai"
+      const [searchQuery, setSearchQuery] = useState("");
+      const [aiInput, setAiInput] = useState("");
+      const [aiMessages, setAiMessages] = useState([]);
+      const [avatarError, setAvatarError] = useState(false);
+      const [expandedExp, setExpandedExp] = useState({ "exp-1": true, "exp-2": true });
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [copiedEmail, setCopiedEmail] = useState(false);
+      const [toastMessage, setToastMessage] = useState("");
+      const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+      const [formSubmitted, setFormSubmitted] = useState(false);
+      const [activeDailyStep, setActiveDailyStep] = useState(0);
+      const [dailyAutoPlay, setDailyAutoPlay] = useState(true);
+
+      useEffect(() => {
+        if (!dailyAutoPlay) return;
+        const timer = setInterval(() => {
+          setActiveDailyStep((prev) => (prev + 1) % DAILY_LIFE_STEPS.length);
+        }, 2400);
+        return () => clearInterval(timer);
+      }, [dailyAutoPlay]);
+
+      const filteredSkills = useMemo(() => {
+        if (activeCategory === "All") return TECH_STACK;
+        return TECH_STACK.filter((s) => s.category === activeCategory);
+      }, [activeCategory]);
+
+      // Build searchable items across the portfolio
+      const searchResults = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const items = [
+          ...PROJECTS.map((p) => ({ type: "Project", title: p.title, desc: p.subtitle, section: "projects" })),
+          ...TECH_STACK.map((s) => ({ type: "Skill", title: s.name, desc: `${s.category} · ${s.level}`, section: "stack" })),
+          ...PIPELINE_FLOW.map((f) => ({ type: "Pipeline", title: `${f.stage}`, desc: f.tools, section: "flow-diagram" })),
+          ...EXPERIENCE.map((e) => ({ type: "Experience", title: `${e.role} @ ${e.company}`, desc: e.period, section: "experience" })),
+          ...CERTIFICATIONS.map((c) => ({ type: "Certification", title: c.name, desc: `${c.issuer} · ${c.year}`, section: "education" })),
+          ...EDUCATION.map((ed) => ({ type: "Education", title: ed.degree, desc: `${ed.institution} · ${ed.period}`, section: "education" }))
+        ];
+        if (!q) return items.slice(0, 6);
+        return items.filter((item) => item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.type.toLowerCase().includes(q));
+      }, [searchQuery]);
+
+      const handleAskAi = (questionText) => {
+        const q = (questionText ?? aiInput).trim();
+        if (!q) return;
+        const answer = getPortfolioAnswer(q);
+        setAiMessages((prev) => [...prev, { role: "user", text: q }, { role: "ai", text: answer }]);
+        setAiInput("");
+      };
+
+      const triggerToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(""), 3000);
+      };
+
+      const handleCopyEmail = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PROFILE.email).catch(() => {});
+        }
+        setCopiedEmail(true);
+        triggerToast(`Copied ${PROFILE.email} to clipboard!`);
+        setTimeout(() => setCopiedEmail(false), 2500);
+      };
+
+      const handleContactSubmit = (e) => {
+        e.preventDefault();
+        if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+          triggerToast("Please fill in all fields before sending.");
+          return;
+        }
+        setFormSubmitted(true);
+        triggerToast("Message sent! Thanks for reaching out.");
+        setFormState({ name: "", email: "", message: "" });
+        setTimeout(() => setFormSubmitted(false), 4000);
+      };
+
+      const toggleExp = (id) => {
+        setExpandedExp((prev) => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const scrollToSection = (id) => {
+        setMobileMenuOpen(false);
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      useEffect(() => {
+        const onKeyDown = (e) => {
+          if (e.key === "Escape") {
+            setSelectedProject(null);
+            setProfileModalOpen(false);
+            setSearchModalOpen(false);
+          }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+      }, []);
+
+      const theme = darkMode
+        ? {
+            bg: "bg-slate-900 text-slate-100",
+            nav: "bg-slate-900/90 border-slate-700/80",
+            surface: "bg-slate-800/80 border-slate-700",
+            surfaceHover: "hover:border-cyan-400/50 hover:bg-slate-800",
+            muted: "text-slate-300",
+            subtle: "text-slate-400",
+            badge: "bg-slate-700/90 text-slate-200 border-slate-600/80",
+            input: "bg-slate-800 border-slate-600 text-slate-100 placeholder-slate-400 focus:border-cyan-400",
+            modalBg: "bg-slate-800 border-slate-600"
+          }
+        : {
+            bg: "bg-white text-slate-900",
+            nav: "bg-white/90 border-slate-200/80 shadow-sm",
+            surface: "bg-white/90 border-slate-200/80 shadow-sm backdrop-blur-sm",
+            surfaceHover: "hover:border-teal-500/60 hover:shadow-md",
+            muted: "text-slate-600",
+            subtle: "text-slate-500",
+            badge: "bg-slate-50 text-slate-700 border-slate-200",
+            input: "bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-teal-500",
+            modalBg: "bg-white border-slate-200"
+          };
+
+      const navLinks = [
+        { label: "About", id: "about" },
+        { label: "Stack", id: "stack" },
+        { label: "Flow Diagram", id: "flow-diagram" },
+        { label: "Projects", id: "projects" },
+        { label: "Experience", id: "experience" },
+        { label: "Education", id: "education" },
+        { label: "Contact", id: "contact" }
+      ];
+
+      return (
+        <div className={`relative min-h-screen overflow-x-clip transition-colors duration-300 font-sans ${theme.bg}`}>
+          {/* Left Side Rail: Animated Data Sources & Ingestion (Full View / Wide Screens) */}
+          <aside className="pointer-events-none fixed left-4 top-24 bottom-10 z-10 hidden w-24 flex-col items-center justify-between 2xl:flex xl:flex">
+            <div className={`text-[10px] font-mono uppercase tracking-widest ${darkMode ? "text-cyan-400/70" : "text-cyan-700/80"}`}>
+              Ingestion
+            </div>
+            <div className="relative flex flex-1 flex-col items-center justify-around py-4">
+              {/* Vertical Track */}
+              <div className={`absolute inset-y-4 w-px ${darkMode ? "bg-cyan-500/20" : "bg-cyan-600/25"}`} />
+              {/* Animated Data Packets */}
+              <div className="animate-flow-down absolute top-4 h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+              <div className="animate-flow-down animate-flow-delay-1 absolute top-4 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+              <div className="animate-flow-down animate-flow-delay-2 absolute top-4 h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.8)]" />
+
+              {[
+                { label: "APIs", icon: "Globe" },
+                { label: "CDC DB", icon: "Database" },
+                { label: "Kafka", icon: "Activity" },
+                { label: "Raw S3", icon: "Cloud" }
+              ].map((node, i) => (
+                <div
+                  key={node.label}
+                  className={`animate-flow-pulse relative z-10 flex flex-col items-center gap-1 rounded-xl border px-2.5 py-2 backdrop-blur-sm ${
+                    darkMode
+                      ? "border-cyan-500/30 bg-slate-900/80 text-cyan-300"
+                      : "border-cyan-400/50 bg-white/90 text-cyan-800 shadow-sm"
+                  }`}
+                  style={{ animationDelay: `${i * 0.5}s` }}
+                >
+                  <Icon name={node.icon} className="h-3.5 w-3.5" />
+                  <span className="font-mono text-[9px] font-semibold">{node.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className={`text-[9px] font-mono ${darkMode ? "text-emerald-400/80" : "text-emerald-700"}`}>
+              ● live
+            </div>
+          </aside>
+
+          {/* Right Side Rail: Animated Transform & Serving (Full View / Wide Screens) */}
+          <aside className="pointer-events-none fixed right-4 top-24 bottom-10 z-10 hidden w-24 flex-col items-center justify-between 2xl:flex xl:flex">
+            <div className={`text-[10px] font-mono uppercase tracking-widest ${darkMode ? "text-indigo-400/70" : "text-indigo-700/80"}`}>
+              Pipeline
+            </div>
+            <div className="relative flex flex-1 flex-col items-center justify-around py-4">
+              {/* Vertical Track */}
+              <div className={`absolute inset-y-4 w-px ${darkMode ? "bg-indigo-500/20" : "bg-indigo-600/25"}`} />
+              {/* Animated Data Packets */}
+              <div className="animate-flow-down absolute top-4 h-2.5 w-2.5 rounded-full bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.8)]" />
+              <div className="animate-flow-down animate-flow-delay-1 absolute top-4 h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+              <div className="animate-flow-down animate-flow-delay-2 absolute top-4 h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+
+              {[
+                { label: "PySpark", icon: "Cpu" },
+                { label: "dbt", icon: "BarChart3" },
+                { label: "Iceberg", icon: "Layers" },
+                { label: "AI / BI", icon: "Sparkles" }
+              ].map((node, i) => (
+                <div
+                  key={node.label}
+                  className={`animate-flow-pulse relative z-10 flex flex-col items-center gap-1 rounded-xl border px-2.5 py-2 backdrop-blur-sm ${
+                    darkMode
+                      ? "border-indigo-500/30 bg-slate-900/80 text-indigo-300"
+                      : "border-indigo-400/50 bg-white/90 text-indigo-800 shadow-sm"
+                  }`}
+                  style={{ animationDelay: `${i * 0.5 + 0.25}s` }}
+                >
+                  <Icon name={node.icon} className="h-3.5 w-3.5" />
+                  <span className="font-mono text-[9px] font-semibold">{node.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className={`text-[9px] font-mono ${darkMode ? "text-cyan-400/80" : "text-cyan-700"}`}>
+              200 OK
+            </div>
+          </aside>
+
+          {/* Subtle Ambient Glow Effects for Light Mode */}
+          {!darkMode && (
+            <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
+              <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-cyan-200/40 blur-3xl" />
+              <div className="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-indigo-200/35 blur-3xl" />
+              <div className="absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-emerald-200/30 blur-3xl" />
+            </div>
+          )}
+
+          {toastMessage && (
+            <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-lg">
+              <Icon name="Check" className="h-4 w-4" />
+              <span>{toastMessage}</span>
+            </div>
+          )}
+
+          {/* Header */}
+          <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${theme.nav}`}>
+            <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+              <button onClick={() => scrollToSection("about")} className="flex items-center gap-2.5 text-left">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 text-white">
+                  <Icon name="Database" className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="block text-sm font-bold">{PROFILE.name}</span>
+                  <span className={`block text-[11px] font-mono ${theme.muted}`}>data.engineer</span>
+                </div>
+              </button>
+
+              <nav className="hidden items-center gap-6 md:flex">
+                {navLinks.map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => scrollToSection(link.id)}
+                    className={`text-sm font-medium transition-colors hover:text-cyan-400 ${theme.muted}`}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  onClick={() => { setSearchModalOpen(true); setSearchMode("ai"); }}
+                  aria-label="Search or Ask AI"
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:border-cyan-400 ${theme.badge}`}
+                >
+                  <Icon name="Search" className="h-3.5 w-3.5 text-cyan-400" />
+                  <span>Search</span>
+                </button>
+                <button
+                  onClick={() => setDarkMode(!darkMode)}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border ${theme.badge}`}
+                >
+                  <Icon name={darkMode ? "Sun" : "Moon"} className={`h-4 w-4 ${darkMode ? "text-amber-400" : "text-indigo-600"}`} />
+                </button>
+              </nav>
+
+              <div className="flex items-center gap-2 md:hidden">
+                <button
+                  onClick={() => { setSearchModalOpen(true); setSearchMode("ai"); }}
+                  aria-label="Search or Ask AI"
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border ${theme.badge}`}
+                >
+                  <Icon name="Search" className="h-4 w-4 text-cyan-400" />
+                </button>
+                <button onClick={() => setDarkMode(!darkMode)} className={`flex h-9 w-9 items-center justify-center rounded-lg border ${theme.badge}`}>
+                  <Icon name={darkMode ? "Sun" : "Moon"} className="h-4 w-4" />
+                </button>
+                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className={`flex h-9 w-9 items-center justify-center rounded-lg border ${theme.badge}`}>
+                  <Icon name={mobileMenuOpen ? "X" : "Menu"} className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            {mobileMenuOpen && (
+              <div className={`border-t px-4 py-3 md:hidden ${theme.nav}`}>
+                <div className="flex flex-col gap-2">
+                  {navLinks.map((link) => (
+                    <button key={link.id} onClick={() => scrollToSection(link.id)} className={`rounded-lg px-3 py-2 text-left text-sm font-medium hover:text-cyan-400 ${theme.muted}`}>
+                      {link.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </header>
+
+          <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+            {/* About / Hero Section (Cyan / Sky tint) */}
+            <section
+              id="about"
+              className={`rounded-3xl border p-6 sm:p-10 ${
+                darkMode
+                  ? "border-cyan-500/20 bg-gradient-to-br from-slate-900 via-cyan-950/30 to-slate-900"
+                  : "border-cyan-300 bg-gradient-to-br from-cyan-50 via-white to-sky-50"
+              }`}
+            >
+              <div className="flex flex-col-reverse items-center justify-between gap-8 lg:flex-row lg:items-center">
+                <div className="w-full max-w-2xl">
+                  <div className="mb-4 flex flex-col items-start gap-2">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${darkMode ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-emerald-400 bg-emerald-100 text-emerald-800"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${darkMode ? "bg-emerald-400" : "bg-emerald-600"}`} />
+                      {PROFILE.availability}
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${theme.muted}`}>
+                      <Icon name="MapPin" className={`h-3.5 w-3.5 ${darkMode ? "text-cyan-400" : "text-cyan-700"}`} />
+                      {PROFILE.location}
+                    </span>
+                  </div>
+                  <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{PROFILE.name}</h1>
+                  <p className={`mt-2 text-xl font-semibold sm:text-2xl ${darkMode ? "bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent" : "text-indigo-700"}`}>
+                    {PROFILE.title}
+                  </p>
+                  <p className={`mt-4 text-base leading-relaxed ${theme.muted}`}>{PROFILE.intro}</p>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <button onClick={() => scrollToSection("projects")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">
+                      View Projects <Icon name="ArrowRight" className="h-4 w-4" />
+                    </button>
+                    <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold ${theme.surface}`}>
+                      <Icon name="Linkedin" className="h-4 w-4 text-cyan-400" /> LinkedIn
+                    </a>
+                    <a href={`mailto:${PROFILE.email}`} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold ${theme.surface}`}>
+                      <Icon name="Mail" className="h-4 w-4 text-emerald-400" /> Gmail
+                    </a>
+                    <a href={`tel:${PROFILE.phone.replace(/[^+\d]/g, "")}`} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold ${theme.surface}`}>
+                      <Icon name="Phone" className="h-4 w-4 text-indigo-400" /> {PROFILE.phone}
+                    </a>
+                    <a
+                      href={PROFILE.resumeUrl}
+                      download
+                      onClick={(e) => {
+                        if (PROFILE.resumeUrl === "#resume") {
+                          e.preventDefault();
+                          triggerToast("Add your resume PDF path in PROFILE.resumeUrl to enable download.");
+                        }
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${darkMode ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20" : "border-cyan-600 bg-cyan-100 text-cyan-900 hover:bg-cyan-200"}`}
+                    >
+                      <Icon name="Download" className="h-4 w-4" /> Resume
+                    </a>
+                  </div>
+                </div>
+
+                {/* Clickable Circular Profile Picture */}
+                <button
+                  type="button"
+                  onClick={() => setProfileModalOpen(true)}
+                  className="group relative flex h-48 w-48 shrink-0 items-center justify-center rounded-full p-1.5 transition-transform hover:scale-105 sm:h-60 sm:w-60"
+                >
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-500 via-indigo-500 to-emerald-400 opacity-80 blur-md" />
+                  <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-slate-900 bg-slate-800 shadow-2xl">
+                    {!avatarError ? (
+                      <img src={PROFILE.avatarUrl} alt={PROFILE.name} onError={() => setAvatarError(true)} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-cyan-500/20 via-indigo-600/30 to-slate-900">
+                        <span className="text-5xl font-extrabold text-white">{PROFILE.initials}</span>
+                        <span className="mt-1 font-mono text-[11px] uppercase tracking-widest text-cyan-300">Data Engineer</span>
+                      </div>
+                    )}
+                  </div>
+                  <span className="absolute -bottom-2 inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-slate-900 px-3 py-1 text-xs font-semibold text-cyan-300 shadow-lg">
+                    <Icon name="Sparkles" className="h-3.5 w-3.5" /> View profile
+                  </span>
+                </button>
+              </div>
+
+              <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {STATS.map((stat) => (
+                  <div key={stat.label} className={`rounded-2xl border p-4 ${theme.surface}`}>
+                    <div className="flex items-center gap-2 text-cyan-400">
+                      <Icon name={stat.icon} className="h-4 w-4" />
+                      <span className={`text-xs font-medium ${theme.muted}`}>{stat.label}</span>
+                    </div>
+                    <div className="mt-2 text-2xl font-bold">{stat.value}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Tech Stack Section (Indigo / Violet tint) */}
+            <section id="stack" className={`rounded-3xl border p-6 sm:p-10 ${darkMode ? "border-indigo-500/20 bg-indigo-950/20" : "border-indigo-300 bg-indigo-50"}`}>
+              <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-indigo-400" : "text-indigo-700"}`}>01. Technical Skills</span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">Interactive Tech Stack Matrix</h2>
+
+              <div className="mt-5 mb-6 flex flex-wrap gap-2">
+                {TECH_CATEGORIES.map((category) => (
+                  <button
+                    key={category}
+                    onClick={() => setActiveCategory(category)}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                      activeCategory === category
+                        ? darkMode
+                          ? "border-indigo-500 bg-indigo-500/20 text-indigo-300"
+                          : "border-indigo-600 bg-indigo-600 text-white"
+                        : theme.badge
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {filteredSkills.map((skill) => (
+                  <div key={skill.name} className={`flex items-center gap-3 rounded-xl border p-3.5 ${theme.surface}`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${theme.badge}`}>
+                      <Icon name={skill.icon} className={`h-5 w-5 ${skill.color}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{skill.name}</p>
+                      <p className={`text-xs ${theme.subtle}`}>{skill.category} · <span className={darkMode ? "text-emerald-400" : "text-emerald-700 font-medium"}>{skill.level}</span></p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Flow Diagram Section (Emerald / Teal tint) */}
+            <section id="flow-diagram" className={`rounded-3xl border p-6 sm:p-10 ${darkMode ? "border-emerald-500/20 bg-emerald-950/20" : "border-emerald-300 bg-emerald-50"}`}>
+              <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-emerald-400" : "text-emerald-700"}`}>02. End-to-End Flow Diagram</span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">How I Build End-to-End Data Pipelines</h2>
+
+              <div className="mt-6 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
+                {PIPELINE_FLOW.map((node, i) => (
+                  <React.Fragment key={node.step}>
+                    <div className={`flex-1 rounded-xl border p-4 text-center ${node.color} ${theme.surface}`}>
+                      <span className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${darkMode ? "bg-emerald-500/10 text-emerald-400" : "bg-emerald-100 text-emerald-800"}`}>
+                        STAGE {node.step}
+                      </span>
+                      <h3 className="mt-2 text-sm font-bold">{node.stage}</h3>
+                      <p className={`mt-1 font-mono text-[11px] ${darkMode ? "text-cyan-400" : "text-cyan-700 font-medium"}`}>{node.tools}</p>
+                      <p className={`mt-1.5 text-xs ${theme.subtle}`}>{node.detail}</p>
+                    </div>
+                    {i < PIPELINE_FLOW.length - 1 && (
+                      <div className="flex justify-center lg:shrink-0">
+                        <Icon name="ChevronRight" className={`h-5 w-5 rotate-90 lg:rotate-0 ${darkMode ? "text-emerald-400" : "text-emerald-700"}`} />
+                      </div>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </section>
+
+            {/* Animated Day-to-Day Life & Role of a Data Engineer */}
+            <section
+              id="daily-life"
+              className={`rounded-3xl border p-6 sm:p-10 ${
+                darkMode
+                  ? "border-sky-500/20 bg-gradient-to-br from-slate-900 via-sky-950/20 to-indigo-950/20"
+                  : "border-sky-300 bg-gradient-to-br from-sky-50 via-white to-indigo-50/70"
+              }`}
+            >
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-sky-400" : "text-sky-700"}`}>
+                    Day-to-Day Workflow
+                  </span>
+                  <h2 className="mt-1 text-3xl font-bold tracking-tight">
+                    A Day in the Life of a Data Engineer
+                  </h2>
+                  <p className={`mt-1.5 max-w-2xl text-sm ${theme.muted}`}>
+                    An animated walkthrough of the core daily steps and responsibilities that keep production data platforms reliable and AI-ready.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDailyAutoPlay((p) => !p)}
+                  className={`inline-flex shrink-0 items-center gap-2 self-start rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:self-auto ${
+                    darkMode
+                      ? "border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20"
+                      : "border-sky-500 bg-sky-100 text-sky-900 hover:bg-sky-200"
+                  }`}
+                >
+                  <Icon name={dailyAutoPlay ? "Pause" : "Play"} className="h-3.5 w-3.5" />
+                  {dailyAutoPlay ? "Auto-Playing" : "Paused"}
+                </button>
+              </div>
+
+              {/* Animated Progress Track */}
+              <div className={`relative mt-6 h-1.5 w-full overflow-hidden rounded-full ${darkMode ? "bg-slate-800" : "bg-slate-200"}`}>
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 transition-all duration-700 ease-out"
+                  style={{ width: `${((activeDailyStep + 1) / DAILY_LIFE_STEPS.length) * 100}%` }}
+                />
+              </div>
+
+              {/* Interactive Step Cards */}
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {DAILY_LIFE_STEPS.map((item, idx) => {
+                  const isActive = idx === activeDailyStep;
+                  return (
+                    <button
+                      key={item.step}
+                      type="button"
+                      onClick={() => {
+                        setActiveDailyStep(idx);
+                        setDailyAutoPlay(false);
+                      }}
+                      className={`group relative rounded-2xl border p-4 text-left transition-all duration-500 ${
+                        isActive
+                          ? darkMode
+                            ? "border-cyan-400 bg-slate-800/95 shadow-[0_0_24px_rgba(34,211,238,0.18)] -translate-y-1"
+                            : "border-sky-500 bg-white shadow-lg shadow-sky-200/60 -translate-y-1"
+                          : `${theme.surface} opacity-80 hover:opacity-100`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                            isActive
+                              ? "bg-cyan-500 text-slate-950"
+                              : darkMode
+                              ? "bg-slate-700/80 text-slate-300"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {isActive && <span className="h-1.5 w-1.5 rounded-full bg-slate-950 animate-ping" />}
+                          STEP {item.step} · {item.time}
+                        </span>
+                        <div
+                          className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-transform duration-300 ${
+                            isActive ? "scale-110 border-cyan-400/60 bg-cyan-500/15 text-cyan-400" : theme.badge
+                          }`}
+                        >
+                          <Icon name={item.icon} className="h-4 w-4" />
+                        </div>
+                      </div>
+                      <h3 className="mt-3 text-sm font-bold">{item.role}</h3>
+                      <p className={`mt-1 text-xs leading-relaxed ${theme.muted}`}>{item.desc}</p>
+                      <p className={`mt-3 font-mono text-[11px] font-medium ${darkMode ? "text-emerald-400" : "text-emerald-700"}`}>
+                        {item.tools}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Featured Projects Section (Amber / Orange tint) */}
+            <section id="projects" className={`rounded-3xl border p-6 sm:p-10 ${darkMode ? "border-amber-500/20 bg-amber-950/15" : "border-amber-300 bg-amber-50"}`}>
+              <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-amber-400" : "text-amber-800"}`}>03. Architecture & Impact</span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">Featured Data Engineering Projects</h2>
+
+              <div className="mt-6 flex flex-col gap-6">
+                {PROJECTS.map((project, idx) => (
+                  <article key={project.id} className={`rounded-2xl border p-5 sm:p-6 ${theme.surface}`}>
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div>
+                        <p className={`text-xs font-mono ${darkMode ? "text-amber-400" : "text-amber-800 font-semibold"}`}>PROJECT 0{idx + 1} • {project.subtitle}</p>
+                        <h3 className="mt-1 text-xl font-bold">{project.title}</h3>
+                      </div>
+                      <button
+                        onClick={() => setSelectedProject(project)}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold ${darkMode ? "border-amber-500/40 bg-amber-500/10 text-amber-400" : "border-amber-600 bg-amber-100 text-amber-900 hover:bg-amber-200"}`}
+                      >
+                        View Details <Icon name="ExternalLink" className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid gap-2 md:grid-cols-5">
+                      {project.architecture.map((node) => (
+                        <div key={node.name} className={`rounded-lg border p-2.5 text-center ${node.color} ${darkMode ? "bg-slate-950/60" : "bg-slate-50"}`}>
+                          <div className={`text-[10px] font-mono uppercase ${darkMode ? "text-cyan-400" : "text-cyan-800 font-semibold"}`}>{node.role}</div>
+                          <div className="text-xs font-bold">{node.name}</div>
+                          <div className={`text-[11px] ${theme.subtle}`}>{node.sub}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className={`mt-4 text-sm ${theme.muted}`}>{project.problem}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Experience Section (Violet / Purple tint) */}
+            <section id="experience" className={`rounded-3xl border p-6 sm:p-10 ${darkMode ? "border-violet-500/20 bg-violet-950/20" : "border-violet-300 bg-violet-50"}`}>
+              <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-violet-400" : "text-violet-800"}`}>04. Career Journey</span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">Experience Timeline</h2>
+
+              <div className="mt-6 space-y-5">
+                {EXPERIENCE.map((exp) => {
+                  const isOpen = !!expandedExp[exp.id];
+                  return (
+                    <div key={exp.id} className={`rounded-2xl border p-5 ${theme.surface}`}>
+                      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                        <div>
+                          <h3 className="text-lg font-bold">{exp.role}</h3>
+                          <p className={`text-sm font-medium ${darkMode ? "text-violet-400" : "text-violet-700"}`}>{exp.company}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={`rounded-full border px-3 py-1 font-mono text-xs ${theme.badge}`}>{exp.period}</span>
+                          <button onClick={() => toggleExp(exp.id)} className={`rounded-lg border p-1.5 ${theme.badge}`}>
+                            <Icon name={isOpen ? "ChevronUp" : "ChevronDown"} className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className={`mt-2 text-sm ${theme.muted}`}>{exp.summary}</p>
+                      {isOpen && (
+                        <ul className={`mt-4 space-y-2 border-t pt-4 text-sm ${darkMode ? "border-slate-700/40" : "border-slate-200"}`}>
+                          {exp.highlights.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2.5">
+                              <span className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold ${darkMode ? "bg-violet-500/15 text-violet-300" : "bg-violet-100 text-violet-800"}`}>{item.category}</span>
+                              <span className={theme.muted}>{item.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Education, Certifications & Training Section (Teal / Cyan tint) */}
+            <section
+              id="education"
+              className={`rounded-3xl border p-6 sm:p-10 ${
+                darkMode
+                  ? "border-teal-500/20 bg-teal-950/20"
+                  : "border-teal-300 bg-teal-50/80"
+              }`}
+            >
+              <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-teal-400" : "text-teal-800"}`}>
+                05. Credentials & Learning
+              </span>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">Education, Certifications & Training</h2>
+
+              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {/* Education Column */}
+                <div className={`rounded-2xl border p-5 ${theme.surface}`}>
+                  <div className="flex items-center gap-2 text-teal-400">
+                    <Icon name="GraduationCap" className="h-5 w-5" />
+                    <h3 className="text-base font-bold">Education</h3>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {EDUCATION.map((edu) => (
+                      <div key={edu.degree}>
+                        <p className="text-sm font-bold">{edu.degree}</p>
+                        <p className={`mt-0.5 text-xs font-medium ${darkMode ? "text-teal-400" : "text-teal-700"}`}>
+                          {edu.school}
+                        </p>
+                        <span className={`mt-1.5 inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${theme.badge}`}>
+                          {edu.period}
+                        </span>
+                        <p className={`mt-2 text-xs leading-relaxed ${theme.muted}`}>{edu.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Certifications Column with Link Buttons */}
+                <div className={`rounded-2xl border p-5 ${theme.surface}`}>
+                  <div className="flex items-center gap-2 text-cyan-400">
+                    <Icon name="Award" className="h-5 w-5" />
+                    <h3 className="text-base font-bold">Certifications</h3>
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {CERTIFICATIONS.map((cert) => (
+                      <div
+                        key={cert.name}
+                        className={`rounded-xl border p-3.5 ${
+                          darkMode ? "border-slate-700/80 bg-slate-900/60" : "border-slate-200 bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-semibold leading-snug">{cert.name}</p>
+                            <p className={`mt-0.5 text-xs ${theme.subtle}`}>
+                              {cert.issuer} · {cert.year}
+                            </p>
+                            <p className={`mt-0.5 font-mono text-[10px] ${theme.subtle}`}>
+                              ID: {cert.credentialId}
+                            </p>
+                          </div>
+                        </div>
+                        <a
+                          href={cert.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            darkMode
+                              ? "border-teal-500/40 bg-teal-500/10 text-teal-300 hover:bg-teal-500/20"
+                              : "border-teal-600 bg-teal-100 text-teal-900 hover:bg-teal-200"
+                          }`}
+                        >
+                          <Icon name="ExternalLink" className="h-3.5 w-3.5" />
+                          View Certificate
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Training Column */}
+                <div className={`rounded-2xl border p-5 ${theme.surface}`}>
+                  <div className="flex items-center gap-2 text-emerald-400">
+                    <Icon name="BookOpen" className="h-5 w-5" />
+                    <h3 className="text-base font-bold">Training & Workshops</h3>
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {TRAINING.map((item) => (
+                      <div
+                        key={item.name}
+                        className={`rounded-xl border p-3.5 ${
+                          darkMode ? "border-slate-700/80 bg-slate-900/60" : "border-slate-200 bg-slate-50"
+                        }`}
+                      >
+                        <p className="text-sm font-semibold">{item.name}</p>
+                        <p className={`mt-0.5 text-xs ${theme.subtle}`}>
+                          {item.provider} · {item.year}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Contact Section (Rose / Pink tint) */}
+            <section id="contact" className={`rounded-3xl border p-6 sm:p-10 ${darkMode ? "border-rose-500/20 bg-rose-950/15" : "border-rose-300 bg-rose-50"}`}>
+              <div className="grid gap-8 lg:grid-cols-2">
+                <div>
+                  <span className={`font-mono text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-rose-400" : "text-rose-700"}`}>06. Get In Touch</span>
+                  <h2 className="mt-1 text-3xl font-bold tracking-tight">Let's build reliable data systems together.</h2>
+                  <div className={`mt-5 flex items-center justify-between gap-3 rounded-xl border p-4 ${theme.surface}`}>
+                    <div className="min-w-0">
+                      <p className={`text-xs ${theme.subtle}`}>Gmail / Direct Email</p>
+                      <p className="truncate font-mono text-sm font-semibold">{PROFILE.email}</p>
+                    </div>
+                    <button onClick={handleCopyEmail} className="rounded-lg bg-rose-500 px-3.5 py-2 text-xs font-semibold text-white">
+                      {copiedEmail ? "Copied!" : "Copy"}
+                    </button>
+                  </div>
+                </div>
+
+                <form onSubmit={handleContactSubmit} className={`rounded-2xl border p-6 space-y-4 ${theme.surface}`}>
+                  <h3 className="text-lg font-bold">Send a quick message</h3>
+                  <input type="text" placeholder="Your Name" value={formState.name} onChange={(e) => setFormState({ ...formState, name: e.target.value })} className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none ${theme.input}`} />
+                  <input type="email" placeholder="your@email.com" value={formState.email} onChange={(e) => setFormState({ ...formState, email: e.target.value })} className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none ${theme.input}`} />
+                  <textarea rows={3} placeholder="Message..." value={formState.message} onChange={(e) => setFormState({ ...formState, message: e.target.value })} className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none ${theme.input}`} />
+                  <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-rose-500 to-indigo-600 px-5 py-3 text-sm font-semibold text-white">
+                    {formSubmitted ? "Message Sent!" : "Send Message"}
+                  </button>
+                </form>
+              </div>
+            </section>
+          </main>
+
+          {/* Footer */}
+          <footer className={`relative z-10 mt-8 border-t py-8 ${darkMode ? "border-slate-700 bg-slate-900/90" : "border-slate-200 bg-white/90 backdrop-blur-sm"}`}>
+            <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm sm:flex-row sm:px-6">
+              <p className={darkMode ? "text-slate-300" : "text-slate-700 font-medium"}>
+                © {new Date().getFullYear()} {PROFILE.name} — Data Engineer Portfolio. Built with React & Tailwind.
+              </p>
+              <div className={`flex items-center gap-6 font-medium ${darkMode ? "text-slate-200" : "text-slate-800"}`}>
+                <a href={PROFILE.github} target="_blank" rel="noreferrer" className="transition-colors hover:text-cyan-500">
+                  GitHub
+                </a>
+                <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="transition-colors hover:text-cyan-500">
+                  LinkedIn
+                </a>
+                <button onClick={handleCopyEmail} className="transition-colors hover:text-cyan-500">
+                  Email
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {/* Project Modal */}
+          {selectedProject && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" onClick={() => setSelectedProject(null)}>
+              <div className={`max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border p-6 shadow-2xl ${theme.modalBg}`} onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-xl font-bold">{selectedProject.title}</h3>
+                  <button onClick={() => setSelectedProject(null)} className={`rounded-lg border p-1.5 ${theme.badge}`}>
+                    <Icon name="X" className="h-5 w-5" />
+                  </button>
+                </div>
+                <p className={`mt-3 text-sm ${theme.muted}`}>{selectedProject.fullDescription}</p>
+                <ul className={`mt-4 space-y-2 text-sm ${theme.muted}`}>
+                  {selectedProject.decisions.map((d, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <Icon name="Check" className="mt-0.5 h-4 w-4 text-emerald-400" />
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* Profile Modal (Matches Full React Design) */}
+          {profileModalOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+              onClick={() => setProfileModalOpen(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Data Engineer Profile"
+            >
+              <div
+                className={`max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-6 shadow-2xl sm:p-8 ${theme.modalBg}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="flex flex-col gap-4 border-b border-slate-700/40 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-cyan-400/70 bg-gradient-to-br from-cyan-500/20 to-indigo-600/30 shadow-lg">
+                      {!avatarError ? (
+                        <img
+                          src={PROFILE.avatarUrl}
+                          alt={PROFILE.name}
+                          onError={() => setAvatarError(true)}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-2xl font-extrabold text-white">
+                          {PROFILE.initials}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-2xl font-bold tracking-tight">{PROFILE.name}</h3>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          {PROFILE.availability}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-sm font-semibold text-cyan-400">
+                        Data Engineer | 3+ YOE
+                      </p>
+                      <p className={`mt-1 text-xs ${theme.subtle}`}>
+                        {PROFILE.location} · {PROFILE.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setProfileModalOpen(false)}
+                    aria-label="Close profile modal"
+                    className={`self-start rounded-lg border p-2 transition-colors hover:border-cyan-400 sm:self-center ${theme.badge}`}
+                  >
+                    <Icon name="X" className="h-5 w-5" />
+                  </button>
+                </div>
+
+                {/* Quick Links Bar */}
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-cyan-400 ${theme.badge}`}
+                  >
+                    <Icon name="Linkedin" className="h-3.5 w-3.5 text-cyan-400" /> LinkedIn
+                  </a>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-cyan-400 ${theme.badge}`}
+                  >
+                    <Icon name="Github" className="h-3.5 w-3.5 text-cyan-400" /> GitHub
+                  </a>
+                  <a
+                    href={PROFILE.resumeUrl}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      triggerToast("Add your hosted PDF resume link in PROFILE.resumeUrl");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-400"
+                  >
+                    <Icon name="FileText" className="h-3.5 w-3.5" /> Resume PDF
+                  </a>
+                </div>
+
+                {/* Who I Am */}
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                    Who I Am
+                  </h4>
+                  <p className={`mt-2 text-sm leading-relaxed ${theme.muted}`}>
+                    {PROFILE.whoIAm}
+                  </p>
+                </div>
+
+                {/* What I Did */}
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+                    What I Did — Key Achievements
+                  </h4>
+                  <ul className={`mt-2.5 space-y-2 text-sm ${theme.muted}`}>
+                    {PROFILE.whatIDid.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <Icon name="Zap" className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Core Expertise */}
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                    Core Expertise
+                  </h4>
+                  <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                    {PROFILE.coreExpertise.map((skill) => (
+                      <div
+                        key={skill.name}
+                        className={`rounded-xl border p-3 ${darkMode ? "border-slate-800 bg-slate-950/60" : "border-slate-200 bg-slate-50"}`}
+                      >
+                        <div className="text-xs font-bold">{skill.name}</div>
+                        <div className={`mt-0.5 text-[11px] ${theme.subtle}`}>{skill.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* What I Bring as a Data Engineer */}
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                    What I Bring as a Data Engineer
+                  </h4>
+                  <ul className={`mt-2.5 space-y-2 text-sm ${theme.muted}`}>
+                    {PROFILE.whatIBring.map((habit, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <Icon name="Check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        <span>{habit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Search & Ask AI Modal */}
+          {searchModalOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+              onClick={() => setSearchModalOpen(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search and Ask AI"
+            >
+              <div
+                className={`flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${darkMode ? "border-slate-700 bg-slate-900 text-slate-100" : "border-slate-200 bg-white text-slate-900"}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Top Bar */}
+                <div className={`flex items-center justify-between border-b px-5 py-3.5 ${darkMode ? "border-slate-800" : "border-slate-200"}`}>
+                  <span className={`text-sm font-semibold ${darkMode ? "text-slate-200" : "text-slate-700"}`}>
+                    {searchMode === "ai" ? "Ask AI" : "Search Portfolio"}
+                  </span>
+
+                  {/* Segmented Toggle: Search | Ask AI */}
+                  <div className="flex items-center gap-2">
+                    <div className={`inline-flex rounded-lg border p-0.5 ${darkMode ? "border-slate-700 bg-slate-800/80" : "border-slate-200 bg-slate-100"}`}>
+                      <button
+                        onClick={() => setSearchMode("search")}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-all ${
+                          searchMode === "search"
+                            ? darkMode
+                              ? "bg-slate-950 text-white shadow"
+                              : "bg-white text-slate-900 shadow"
+                            : theme.muted
+                        }`}
+                      >
+                        <Icon name="Search" className="h-3.5 w-3.5 text-indigo-400" />
+                        Search
+                      </button>
+                      <button
+                        onClick={() => setSearchMode("ai")}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-all ${
+                          searchMode === "ai"
+                            ? darkMode
+                              ? "bg-slate-950 text-indigo-300 shadow"
+                              : "bg-white text-indigo-600 shadow"
+                            : theme.muted
+                        }`}
+                      >
+                        <Icon name="Sparkles" className="h-3.5 w-3.5 text-indigo-400" />
+                        Ask AI
+                      </button>
+                    </div>
+                    <button
+                      onClick={() => setSearchModalOpen(false)}
+                      aria-label="Close search modal"
+                      className={`rounded-lg p-1.5 transition-colors hover:bg-slate-700/30 ${theme.muted}`}
+                    >
+                      <Icon name="X" className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Modal Body */}
+                <div className="flex-1 overflow-y-auto px-5 py-6">
+                  {searchMode === "ai" ? (
+                    <div className="space-y-6">
+                      {/* Greeting Header */}
+                      <div className="flex items-start gap-4">
+                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${darkMode ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-400" : "border-indigo-200 bg-indigo-50 text-indigo-600"}`}>
+                          <Icon name="Sparkles" className="h-5 w-5" />
+                        </div>
+                        <div className="space-y-2 text-sm leading-relaxed">
+                          <p className="font-medium">Hi!</p>
+                          <p className={theme.muted}>
+                            I'm an AI assistant trained on {PROFILE.name}'s portfolio, projects, tech stack, and experience.
+                          </p>
+                          <p>
+                            Ask me anything about{" "}
+                            <span className="inline-block rounded-md bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white">
+                              {PROFILE.name}
+                            </span>{" "}
+                            .
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Example Questions */}
+                      {aiMessages.length === 0 && (
+                        <div>
+                          <p className={`mb-2.5 text-[11px] font-semibold uppercase tracking-wider ${theme.subtle}`}>
+                            Example Questions
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {EXAMPLE_QUESTIONS.map((q) => (
+                              <button
+                                key={q}
+                                onClick={() => handleAskAi(q)}
+                                className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-all hover:border-indigo-500 hover:text-indigo-400 ${
+                                  darkMode ? "border-slate-700 bg-slate-800/50 text-slate-200" : "border-slate-200 bg-white text-slate-700"
+                                }`}
+                              >
+                                {q}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Chat Messages */}
+                      {aiMessages.length > 0 && (
+                        <div className="space-y-3 border-t border-slate-700/30 pt-4">
+                          {aiMessages.map((msg, i) => (
+                            <div
+                              key={i}
+                              className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                                msg.role === "user"
+                                  ? "ml-auto max-w-[85%] bg-indigo-600 text-white"
+                                  : darkMode
+                                  ? "max-w-[90%] border border-slate-800 bg-slate-800/70 text-slate-200"
+                                  : "max-w-[90%] border border-slate-200 bg-slate-50 text-slate-800"
+                              }`}
+                            >
+                              {msg.text}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 ${darkMode ? "border-slate-700 bg-slate-950" : "border-slate-300 bg-slate-50"}`}>
+                        <Icon name="Search" className="h-4 w-4 text-indigo-400" />
+                        <input
+                          type="text"
+                          autoFocus
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search projects, skills, Airflow, Kafka, Snowflake..."
+                          className="w-full bg-transparent text-sm outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        {searchResults.length > 0 ? (
+                          searchResults.map((item, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                setSearchModalOpen(false);
+                                scrollToSection(item.section);
+                              }}
+                              className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors hover:border-indigo-500 ${
+                                darkMode ? "border-slate-800 bg-slate-800/40" : "border-slate-200 bg-white"
+                              }`}
+                            >
+                              <div>
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-400">
+                                  {item.type}
+                                </span>
+                                <p className="text-sm font-semibold">{item.title}</p>
+                                <p className={`text-xs ${theme.subtle}`}>{item.desc}</p>
+                              </div>
+                              <Icon name="ChevronRight" className="h-4 w-4 text-slate-400" />
+                            </button>
+                          ))
+                        ) : (
+                          <p className={`py-6 text-center text-sm ${theme.muted}`}>
+                            No matching results for "{searchQuery}".
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Ask AI Input Bar */}
+                {searchMode === "ai" && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAskAi();
+                    }}
+                    className={`border-t px-5 py-3 ${darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-slate-50/70"}`}
+                  >
+                    <div className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 ${darkMode ? "border-slate-700 bg-slate-950 focus-within:border-indigo-500" : "border-slate-300 bg-white focus-within:border-indigo-500"}`}>
+                      <input
+                        type="text"
+                        value={aiInput}
+                        onChange={(e) => setAiInput(e.target.value)}
+                        placeholder="Ask about projects, skills, or experience..."
+                        className="w-full bg-transparent text-sm outline-none"
+                      />
+                      <button
+                        type="submit"
+                        aria-label="Send question"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-500"
+                      >
+                        <Icon name="Send" className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Modal Footer */}
+                <div className={`flex items-center justify-between border-t px-5 py-2.5 text-xs ${darkMode ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-500"}`}>
+                  <span>Portfolio Assistant · {PROFILE.name}</span>
+                  <button
+                    onClick={() => {
+                      setSearchModalOpen(false);
+                      scrollToSection("contact");
+                    }}
+                    className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-indigo-400 ${theme.badge}`}
+                  >
+                    Get help
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
